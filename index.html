@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Quỳnh Như</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-family: 'Pacifico', cursive, Arial;
+        }
+
+        /* Không gian sao */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Container chính */
+        .content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Trái tim trung tâm */
+        .main-heart {
+            position: relative;
+            width: 100px;
+            height: 90px;
+            margin: 0 auto 50px;
+            background-color: #ff3366;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 40px #ff3366, 0 0 100px #ff3366;
+            animation: beat 1.2s infinite;
+        }
+
+        .main-heart:before, .main-heart:after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: #ff3366;
+            border-radius: 50%;
+        }
+
+        .main-heart:before { top: -50px; left: 0; }
+        .main-heart:after { left: 50px; top: 0; }
+
+        /* Chữ chúc mừng */
+        h1 {
+            color: #fff;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #ff3366, 0 0 20px #ff3366, 0 0 30px #ff3366;
+            margin: 0;
+            padding: 20px;
+            letter-spacing: 2px;
+            line-height: 1.5;
+        }
+
+        span.name {
+            font-size: 3.5rem;
+            display: block;
+            color: #ff85a2;
+        }
+
+        /* Hiệu ứng đập tim */
+        @keyframes beat {
+            0% { transform: scale(1) rotate(-45deg); }
+            50% { transform: scale(1.1) rotate(-45deg); }
+            100% { transform: scale(1) rotate(-45deg); }
+        }
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="content">
+        <div class="main-heart"></div>
+        <h1>Chúc mừng sinh nhật <br> <span class="name">Quỳnh Như của anh</span></h1>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const heartPoints = [];
+
+        // Tạo tọa độ hình trái tim cho các hạt bay
+        function init() {
+            for (let i = 0; i < 150; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 3 + 1;
+                this.speed = Math.random() * 2 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.5;
+                this.color = Math.random() > 0.5 ? '#ff3366' : '#ffffff';
+            }
+
+            update() {
+                this.y -= this.speed;
+                if (this.y < -10) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                // Hiệu ứng tỏa sáng cho hạt
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
